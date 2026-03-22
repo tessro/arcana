@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 mod api;
 mod config;
+mod extract;
 mod render;
 
 #[derive(Parser)]
@@ -34,6 +35,16 @@ enum Command {
         /// Notebook name(s) to fetch (can be specified multiple times)
         #[arg(long, short)]
         notebook: Vec<String>,
+    },
+    /// Extract project plans from page images using Claude
+    Extract {
+        /// Directory containing page images (PNGs)
+        #[arg(long, short)]
+        input_dir: Option<PathBuf>,
+
+        /// Output directory for project markdown files
+        #[arg(long, short)]
+        output_dir: Option<PathBuf>,
     },
 }
 
@@ -108,6 +119,30 @@ async fn main() -> Result<()> {
             }
 
             println!("Done. Pages exported to {}", output.display());
+        }
+        Command::Extract {
+            input_dir,
+            output_dir,
+        } => {
+            let cfg = config::load(&config_path).unwrap_or_default();
+            let extract_cfg = cfg.extract.as_ref();
+
+            let input = input_dir
+                .or(extract_cfg.and_then(|e| e.input_dir.clone()))
+                .context(
+                    "No input directory. Use --input-dir or set [extract] input_dir in config.",
+                )?;
+
+            let output = output_dir
+                .or(extract_cfg.and_then(|e| e.output_dir.clone()))
+                .unwrap_or_else(|| PathBuf::from("projects"));
+
+            let projects = extract::extract_projects(&input, &output).await?;
+            println!(
+                "Done. Extracted {} project(s) to {}",
+                projects.len(),
+                output.display()
+            );
         }
     }
 

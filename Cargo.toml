@@ -14,4 +14,7 @@ tiny-skia = "0.11"
 tokio = { version = "1", features = ["full"] }
 toml = "0.8"
 uuid = { version = "1", features = ["v4"] }
+rig-core = "0.33"
+schemars = "1"
 zip = "2"
+base64 = "0.22.1"

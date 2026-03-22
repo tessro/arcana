@@ -6,6 +6,7 @@ use std::path::{Path, PathBuf};
 pub struct Config {
     pub device_token: Option<String>,
     pub fetch: Option<FetchConfig>,
+    pub extract: Option<ExtractConfig>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -13,6 +14,12 @@ pub struct FetchConfig {
     pub output_dir: Option<PathBuf>,
     #[serde(default)]
     pub notebooks: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct ExtractConfig {
+    pub input_dir: Option<PathBuf>,
+    pub output_dir: Option<PathBuf>,
 }
 
 pub fn resolve_path(explicit: Option<&Path>) -> PathBuf {
