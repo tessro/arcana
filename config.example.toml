@@ -1,0 +1,6 @@
+# device_token is set automatically by `arcana register --code <CODE>`
+# device_token = "..."
+
+[fetch]
+output_dir = "./pages"
+notebooks = ["My Notebook", "Quick sheets"]
